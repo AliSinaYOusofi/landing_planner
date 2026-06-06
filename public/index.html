@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plotted – Plan your day. Actually finish it.</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0d;
+      --bg-2: #141414;
+      --accent: #f5c842;
+      --accent-dim: rgba(245, 200, 66, 0.12);
+      --text: #f0f0f0;
+      --muted: #888;
+      --border: rgba(255,255,255,0.07);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Fade-in on scroll ───────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Hero ────────────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 1.5rem 4rem;
+      overflow: hidden;
+    }
+
+    .hero__bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(245,200,66,0.08) 0%, transparent 70%),
+        linear-gradient(180deg, #0d0d0d 0%, #111 100%);
+      z-index: 0;
+    }
+
+    /* Faint timeline grid lines */
+    .hero__grid {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .hero__grid::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent calc(100% / 12 - 1px),
+          rgba(255,255,255,0.03) calc(100% / 12 - 1px),
+          rgba(255,255,255,0.03) calc(100% / 12)
+        ),
+        repeating-linear-gradient(
+          180deg,
+          transparent,
+          transparent 79px,
+          rgba(255,255,255,0.03) 79px,
+          rgba(255,255,255,0.03) 80px
+        );
+    }
+
+    .hero__content { position: relative; z-index: 1; max-width: 680px; }
+
+    .hero__badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(245,200,66,0.3);
+      border-radius: 100px;
+      padding: 0.3rem 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero__title {
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+
+    .hero__title span { color: var(--accent); }
+
+    .hero__tagline {
+      font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+      font-style: italic;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+
+    .hero__sub {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--accent);
+      color: #0d0d0d;
+      font-family: var(--font);
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.85rem 1.75rem;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* ── Section common ──────────────────────────────────────────── */
+    section { padding: 6rem 1.5rem; }
+
+    .section__label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .section__title {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    .section__desc {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 520px;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* ── Features ────────────────────────────────────────────────── */
+    .features { background: var(--bg-2); }
+
+    .features__header { text-align: center; margin-bottom: 3.5rem; }
+    .features__header .section__desc { margin: 0 auto; }
+
+    .features__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .feature-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .feature-card:hover {
+      border-color: rgba(245,200,66,0.25);
+      transform: translateY(-3px);
+    }
+
+    .feature-card__icon {
+      font-size: 1.75rem;
+      margin-bottom: 1rem;
+      display: block;
+      line-height: 1;
+    }
+
+    .feature-card__title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .feature-card__desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* ── How it works ────────────────────────────────────────────── */
+    .how { text-align: center; }
+
+    .how__header { margin-bottom: 3.5rem; }
+    .how__header .section__desc { margin: 0 auto; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      position: relative;
+    }
+
+    .steps::before {
+      content: "";
+      position: absolute;
+      top: 2rem;
+      left: calc(100% / 6);
+      right: calc(100% / 6);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), var(--accent), var(--border), transparent);
+    }
+
+    .step {
+      position: relative;
+      padding: 2rem 1.25rem 1.5rem;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .step__number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 3rem;
+      height: 3rem;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      border: 1.5px solid rgba(245,200,66,0.35);
+      color: var(--accent);
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 1.25rem;
+    }
+
+    .step__title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .step__desc {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* ── CTA Banner ──────────────────────────────────────────────── */
+    .cta-banner {
+      background: var(--bg-2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .cta-banner__eyebrow {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .cta-banner__heading {
+      font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 2rem;
+    }
+
+    .cta-banner__heading span { color: var(--accent); }
+
+    .appstore-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--text);
+      color: #0d0d0d;
+      text-decoration: none;
+      border-radius: 12px;
+      padding: 0.6rem 1.25rem;
+      transition: opacity 0.2s, transform 0.2s;
+      margin-bottom: 1.25rem;
+    }
+    .appstore-badge:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    .appstore-badge__icon { font-size: 1.6rem; line-height: 1; }
+
+    .appstore-badge__text { text-align: left; }
+    .appstore-badge__text small { display: block; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.04em; color: #333; }
+    .appstore-badge__text strong { display: block; font-size: 1rem; font-weight: 700; line-height: 1.1; }
+
+    .cta-banner__note {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ── Footer ──────────────────────────────────────────────────── */
+    footer {
+      padding: 3rem 1.5rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer__name {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+    .footer__name span { color: var(--accent); }
+
+    .footer__tagline {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .footer__copy {
+      font-size: 0.775rem;
+      color: rgba(136,136,136,0.6);
+    }
+
+    /* ── Responsive ──────────────────────────────────────────────── */
+    @media (max-width: 720px) {
+      .steps { grid-template-columns: 1fr; }
+      .steps::before { display: none; }
+
+      .features__grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Hero ─────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero__bg"></div>
+    <div class="hero__grid"></div>
+    <div class="hero__content reveal">
+      <span class="hero__badge">iOS App</span>
+      <h1 class="hero__title"><span>Plotted</span></h1>
+      <p class="hero__tagline">"Plan your day. Actually finish it."</p>
+      <p class="hero__sub">A minimal daily planner that keeps you on the timeline, not stuck in a list.</p>
+      <a href="#" class="btn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+        </svg>
+        Download on the App Store
+      </a>
+    </div>
+  </section>
+
+  <!-- ── Features ─────────────────────────────────────────────────── -->
+  <section class="features">
+    <div class="container">
+      <div class="features__header reveal">
+        <span class="section__label">Features</span>
+        <h2 class="section__title">Everything your day needs.</h2>
+        <p class="section__desc">Six focused tools that work together so you can stop planning and start doing.</p>
+      </div>
+
+      <div class="features__grid">
+        <div class="feature-card reveal">
+          <span class="feature-card__icon">🕐</span>
+          <h3 class="feature-card__title">Visual Timeline</h3>
+          <p class="feature-card__desc">Drag tasks onto a 24-hour timeline so you can see exactly where your day fits.</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-card__icon">🔁</span>
+          <h3 class="feature-card__title">Recurring Tasks</h3>
+          <p class="feature-card__desc">Set tasks to repeat daily, weekly, or on custom schedules — they just show up.</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-card__icon">🎯</span>
+          <h3 class="feature-card__title">Focus Timer</h3>
+          <p class="feature-card__desc">Lock in on one task with a full-screen focus mode and a clean countdown clock.</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-card__icon">📋</span>
+          <h3 class="feature-card__title">Templates</h3>
+          <p class="feature-card__desc">Save your ideal day as a template and apply it in one tap.</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-card__icon">📊</span>
+          <h3 class="feature-card__title">Weekly Stats</h3>
+          <p class="feature-card__desc">See your completion streaks and how your week shaped up at a glance.</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-card__icon">📤</span>
+          <h3 class="feature-card__title">Share Your Day</h3>
+          <p class="feature-card__desc">Export a beautiful summary card of your day to share or save to Photos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── How it works ──────────────────────────────────────────────── -->
+  <section class="how">
+    <div class="container">
+      <div class="how__header reveal">
+        <span class="section__label">How it works</span>
+        <h2 class="section__title">Three steps. That's it.</h2>
+        <p class="section__desc">Plotted gets out of your way so you can get into the work.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step__number">1</div>
+          <h3 class="step__title">Add your tasks</h3>
+          <p class="step__desc">Type what you need to do and assign a time slot.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step__number">2</div>
+          <h3 class="step__title">Work the timeline</h3>
+          <p class="step__desc">Follow your day block by block with focus mode.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step__number">3</div>
+          <h3 class="step__title">Review &amp; repeat</h3>
+          <p class="step__desc">Check stats, roll over unfinished tasks, and go again tomorrow.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── App Store CTA ─────────────────────────────────────────────── -->
+  <section class="cta-banner">
+    <div class="container reveal">
+      <p class="cta-banner__eyebrow">Available now on iPhone</p>
+      <h2 class="cta-banner__heading">Start planning like you mean it.<br><span>Today.</span></h2>
+
+      <a href="#" class="appstore-badge" aria-label="Download on the App Store">
+        <span class="appstore-badge__icon">🍎</span>
+        <span class="appstore-badge__text">
+          <small>Download on the</small>
+          <strong>App Store</strong>
+        </span>
+      </a>
+
+      <span class="cta-banner__note">Free to download</span>
+    </div>
+  </section>
+
+  <!-- ── Footer ────────────────────────────────────────────────────── -->
+  <footer>
+    <p class="footer__name"><span>Plotted</span></p>
+    <p class="footer__tagline">Plan your day. Actually finish it.</p>
+    <p class="footer__copy">© 2025 Plotted</p>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); observer.unobserve(e.target); } }),
+      { threshold: 0.1 }
+    );
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
