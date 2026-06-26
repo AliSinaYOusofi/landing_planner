@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import {
-  Apple,
   CalendarClock,
   Repeat2,
   Timer,
@@ -10,6 +9,7 @@ import {
   BarChart2,
   Share2,
 } from "lucide-react";
+import { FaApple } from "react-icons/fa";
 
 const features = [
   { Icon: CalendarClock, title: "Visual Timeline", desc: "Drag tasks onto a 24-hour timeline so you can see exactly where your day fits." },
@@ -57,8 +57,8 @@ export default function Home() {
           <p className="hero__sub">
             A minimal daily planner that keeps you on the timeline, not stuck in a list.
           </p>
-          <a href="#" className="btn">
-            <Apple size={18} aria-hidden="true" />
+          <a href="https://apps.apple.com/app/ploted/id6777761509" className="btn" target="_blank" rel="noopener noreferrer">
+            <FaApple size={18} aria-hidden="true" />
             Download on the App Store
           </a>
         </div>
@@ -116,8 +116,8 @@ export default function Home() {
             Start planning like you mean it.<br />
             <span>Today.</span>
           </h2>
-          <a href="#" className="appstore-badge" aria-label="Download on the App Store">
-            <Apple size={32} strokeWidth={1.5} aria-hidden="true" className="appstore-badge__icon" />
+          <a href="https://apps.apple.com/app/ploted/id6777761509" className="appstore-badge" aria-label="Download on the App Store" target="_blank" rel="noopener noreferrer">
+            <FaApple size={32} aria-hidden="true" className="appstore-badge__icon" />
             <span className="appstore-badge__text">
               <small>Download on the</small>
               <strong>App Store</strong>
